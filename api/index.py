@@ -9,7 +9,7 @@ app = Flask(__name__)
 
 API_URL = "https://api.football-data.org/v4"
 
-
+@app.route("/api", methods=["GET"])
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
