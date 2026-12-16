@@ -2,126 +2,362 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MeczLab – Analiza meczów</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #101522;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      padding: 25px 20px;
-      background: #192337;
-      border-bottom: 2px solid #32c98b;
-    }
-    h1 { margin: 0; color: #32c98b; }
-    main {
-      max-width: 850px;
-      margin: 30px auto;
-      padding: 20px;
-    }
-    .panel {
-      background: #1b263a;
-      padding: 22px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-    }
-    input, button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border-radius: 8px;
-      border: 0;
-      font-size: 16px;
-    }
-    input { background: #fff; color: #111; }
-    button {
-      background: #32c98b;
-      color: #101522;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; }
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      color: #b8f5d8;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .tabs button { width: auto; flex: 1; }
-    #status { color: #b8f5d8; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeczLab — Analiza piłkarska</title>
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --text:#f4f7ff;
+  --muted:#91a0b9;
+  --green:#7df0a4;
+  --blue:#68aaff;
+  --border:#26344c;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#172744 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header {
+  padding:22px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.logo {font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span {color:var(--green)}
+.status {color:var(--green);font-size:12px}
+main {max-width:1000px;margin:auto;padding:35px 18px}
+.hero {margin-bottom:28px}
+.eyebrow {color:var(--green);font-size:12px;font-weight:bold;letter-spacing:2px}
+h1 {font-size:clamp(30px,6vw,48px);margin:12px 0}
+.hero p {color:var(--muted);line-height:1.6}
+.panel {
+  background:linear-gradient(145deg,var(--panel),#0e1728);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 12px 35px #0003;
+}
+.panel h2 {margin-top:0;font-size:19px}
+label {display:block;color:var(--muted);font-size:13px;margin:17px 0 8px}
+select {
+  width:100%;padding:15px;border-radius:12px;
+  border:1px solid var(--border);background:var(--panel2);
+  color:white;font-size:15px;outline:none;
+}
+.teams {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button {
+  width:100%;margin-top:22px;padding:17px;
+  background:var(--green);color:#07120d;border:0;
+  border-radius:12px;font-size:15px;font-weight:900;
+  cursor:pointer;
+}
+button:disabled {opacity:.5;cursor:wait}
+.message {color:var(--muted);font-size:14px;margin-top:15px;line-height:1.5}
+.cards {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.team-card {
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:15px;padding:17px;
+}
+.team-name {font-weight:bold;font-size:17px;margin-bottom:15px}
+.big {font-size:35px;font-weight:900;color:var(--green)}
+.small {font-size:12px;color:var(--muted)}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}
+.stat {background:#0b1423;border-radius:10px;padding:12px 5px;text-align:center}
+.stat b {display:block;font-size:20px;margin-bottom:5px}
+.stat span {font-size:11px;color:var(--muted)}
+.form {display:flex;gap:7px;margin:13px 0;flex-wrap:wrap}
+.dot {
+  width:31px;height:31px;border-radius:9px;
+  display:grid;place-items:center;font-weight:bold;
+  background:#26344c;
+}
+.dot.W {background:#145b3b;color:#9bffc1}
+.dot.D {background:#6a531b;color:#ffe19a}
+.dot.L {background:#702d3b;color:#ffabb9}
+.match {font-size:12px;color:var(--muted);padding:10px 0;border-bottom:1px solid var(--border)}
+.bar-bg {height:10px;background:#26344c;border-radius:20px;overflow:hidden;margin:10px 0}
+.bar {height:100%;background:var(--green);border-radius:20px}
+.hidden {display:none}
+footer {text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px) {
+  .teams,.cards {grid-template-columns:1fr}
+  header {padding:18px}
+  main {padding:25px 14px}
+}
+</style>
 </head>
 <body>
-  <header>
-    <h1>⚽ MeczLab</h1>
-    <p>Centrum analizy meczów piłkarskich</p>
-  </header>
+<header>
+  <div class="logo">MECZ<span>LAB</span></div>
+  <div class="status">● SYSTEM ANALIZY</div>
+</header>
 
-  <main>
-    <section class="panel">
-      <h2>Analizuj mecz</h2>
-      <p>Wpisz nazwę drużyny lub meczu.</p>
-      <input id="search" placeholder="Np. Arsenal, Barcelona...">
-      <button id="analyze">Analizuj mecz</button>
-      <p id="status">Gotowy do działania.</p>
-    </section>
+<main>
+  <section class="hero">
+    <div class="eyebrow">FOOTBALL DATA CENTER</div>
+    <h1>Analizuj mecze.<br><span style="color:var(--green)">Poznaj statystyki.</span></h1>
+    <p>Porównuj formę drużyn, ostatnie wyniki i statystyki w jednym miejscu.</p>
+  </section>
 
-    <section class="panel">
-      <h2>Statystyki i informacje</h2>
-      <div class="tabs">
-        <button onclick="showInfo('Forma')">Forma</button>
-        <button onclick="showInfo('Zawodnicy')">Zawodnicy</button>
-        <button onclick="showInfo('Statystyki')">Statystyki</button>
+  <section class="panel">
+    <h2>⚽ Wybierz mecz</h2>
+
+    <label for="league">Liga</label>
+    <select id="league">
+      <option value="">Ładowanie lig...</option>
+    </select>
+
+    <div class="teams">
+      <div>
+        <label for="home">Pierwsza drużyna</label>
+        <select id="home" disabled>
+          <option value="">Najpierw wybierz ligę</option>
+        </select>
       </div>
-      <pre id="result">Tutaj pojawią się dane meczu.</pre>
-    </section>
-  </main>
+      <div>
+        <label for="away">Druga drużyna</label>
+        <select id="away" disabled>
+          <option value="">Najpierw wybierz ligę</option>
+        </select>
+      </div>
+    </div>
 
-  <script>
-    const statusBox = document.getElementById("status");
-    const resultBox = document.getElementById("result");
+    <button id="analyze" disabled>ANALIZUJ MECZ →</button>
+    <div id="message" class="message">Łączenie z bazą danych...</div>
+  </section>
 
-    function showInfo(name) {
-      resultBox.textContent =
-        "Wybrana zakładka: " + name +
-        "\nDane pojawią się po podłączeniu odpowiednich statystyk.";
+  <section id="results" class="hidden">
+    <div class="panel">
+      <h2>📊 Porównanie drużyn</h2>
+      <div class="cards">
+        <div class="team-card">
+          <div class="team-name" id="homeName">Drużyna 1</div>
+          <div class="big" id="homePoints">0</div>
+          <div class="small">Punkty za ostatnie mecze</div>
+          <div class="stats">
+            <div class="stat"><b id="hw">0</b><span>Wygrane</span></div>
+            <div class="stat"><b id="hd">0</b><span>Remisy</span></div>
+            <div class="stat"><b id="hl">0</b><span>Porażki</span></div>
+          </div>
+          <p class="small">Zdobyte gole: <b id="hgf">0</b></p>
+          <p class="small">Stracone gole: <b id="hga">0</b></p>
+        </div>
+        <div class="team-card">
+          <div class="team-name" id="awayName">Drużyna 2</div>
+          <div class="big" id="awayPoints">0</div>
+          <div class="small">Punkty za ostatnie mecze</div>
+          <div class="stats">
+            <div class="stat"><b id="aw">0</b><span>Wygrane</span></div>
+            <div class="stat"><b id="ad">0</b><span>Remisy</span></div>
+            <div class="stat"><b id="al">0</b><span>Porażki</span></div>
+          </div>
+          <p class="small">Zdobyte gole: <b id="agf">0</b></p>
+          <p class="small">Stracone gole: <b id="aga">0</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>📈 Ostatnie wyniki</h2>
+      <div class="cards">
+        <div>
+          <b id="homeFormTitle">Drużyna 1</b>
+          <div class="form" id="homeForm"></div>
+          <div id="homeMatches"></div>
+        </div>
+        <div>
+          <b id="awayFormTitle">Drużyna 2</b>
+          <div class="form" id="awayForm"></div>
+          <div id="awayMatches"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🔎 Podsumowanie</h2>
+      <p id="summary" class="message"></p>
+      <p class="small">Analiza opiera się na ostatnich dostępnych wynikach. Nie gwarantuje wyniku przyszłego meczu.</p>
+    </div>
+  </section>
+</main>
+
+<footer>MeczLab © 2026 · Statystyki piłkarskie</footer>
+
+<script>
+const league = document.getElementById("league");
+const home = document.getElementById("home");
+const away = document.getElementById("away");
+const button = document.getElementById("analyze");
+const message = document.getElementById("message");
+const results = document.getElementById("results");
+
+async function api(path) {
+  const response = await fetch("/api/" + path);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Błąd pobierania danych.");
+  return data;
+}
+
+function setMessage(text) {
+  message.textContent = text;
+}
+
+async function loadLeagues() {
+  try {
+    const data = await api("competitions");
+    league.innerHTML = '<option value="">Wybierz ligę</option>';
+
+    data.competitions.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.code;
+      option.textContent = item.name + (item.area ? " · " + item.area : "");
+      league.appendChild(option);
+    });
+
+    setMessage("Wybierz ligę, a następnie dwie drużyny.");
+  } catch (error) {
+    league.innerHTML = '<option value="">Nie udało się załadować lig</option>';
+    setMessage(error.message);
+  }
+}
+
+async function loadTeams() {
+  home.disabled = true;
+  away.disabled = true;
+  button.disabled = true;
+  home.innerHTML = '<option value="">Ładowanie...</option>';
+  away.innerHTML = '<option value="">Ładowanie...</option>';
+  results.classList.add("hidden");
+
+  try {
+    const data = await api("teams?competition=" + encodeURIComponent(league.value));
+    const teams = data.teams || [];
+
+    function fill(select) {
+      select.innerHTML = '<option value="">Wybierz drużynę</option>';
+      teams.forEach(team => {
+        const option = document.createElement("option");
+        option.value = team.id;
+        option.textContent = team.name;
+        select.appendChild(option);
+      });
+      select.disabled = false;
     }
 
-    document.getElementById("analyze").addEventListener("click", async () => {
-      const query = document.getElementById("search").value.trim();
+    fill(home);
+    fill(away);
+    setMessage("Drużyny załadowane. Wybierz obie.");
+  } catch (error) {
+    home.innerHTML = '<option value="">Brak drużyn</option>';
+    away.innerHTML = '<option value="">Brak drużyn</option>';
+    setMessage(error.message);
+  }
+}
 
-      if (!query) {
-        statusBox.textContent = "Najpierw wpisz nazwę drużyny.";
-        return;
-      }
+function updateButton() {
+  button.disabled = !home.value || !away.value || home.value === away.value;
+}
 
-      statusBox.textContent = "Pobieranie danych...";
-      resultBox.textContent = "";
+function showTeam(prefix, team, data) {
+  document.getElementById(prefix + "Name").textContent = team;
+  document.getElementById(prefix + "FormTitle").textContent = team;
+  document.getElementById(prefix + "Points").textContent =
+    data.wins * 3 + data.draws;
 
-      try {
-        const response = await fetch("/api/matches");
-        const data = await response.json();
+  const values = {
+    w: data.wins,
+    d: data.draws,
+    l: data.losses,
+    gf: data.goalsFor,
+    ga: data.goalsAgainst
+  };
 
-        if (!response.ok) {
-          throw new Error(data.error || "Nie udało się pobrać danych.");
-        }
+  Object.entries(values).forEach(([key, value]) => {
+    document.getElementById(prefix + key).textContent = value;
+  });
 
-        statusBox.textContent = "Dane pobrane. Sprawdź wyniki poniżej.";
-        resultBox.textContent = JSON.stringify(data, null, 2);
-      } catch (error) {
-        statusBox.textContent = "Nie udało się pobrać danych.";
-        resultBox.textContent = error.message;
-      }
-    });
-  </script>
+  const form = document.getElementById(prefix + "Form");
+  form.innerHTML = "";
+  data.form.forEach(match => {
+    const dot = document.createElement("div");
+    dot.className = "dot " + match.result;
+    dot.textContent = match.result;
+    dot.title = match.opponent;
+    form.appendChild(dot);
+  });
+
+  const list = document.getElementById(prefix + "Matches");
+  list.innerHTML = "";
+  data.form.forEach(match => {
+    const line = document.createElement("div");
+    line.className = "match";
+    line.textContent = match.date + " · " + match.opponent +
+      " · " + match.goalsFor + ":" + match.goalsAgainst;
+    list.appendChild(line);
+  });
+}
+
+async function analyze() {
+  button.disabled = true;
+  button.textContent = "ANALIZOWANIE...";
+  results.classList.add("hidden");
+  setMessage("Pobieram statystyki obu drużyn...");
+
+  try {
+    const data = await api(
+      "analyze?home=" + encodeURIComponent(home.value) +
+      "&away=" + encodeURIComponent(away.value)
+    );
+
+    const homeTeam = home.options[home.selectedIndex].text;
+    const awayTeam = away.options[away.selectedIndex].text;
+
+    showTeam("home", homeTeam, data.home);
+    showTeam("away", awayTeam, data.away);
+
+    let summary;
+    if (data.comparison.homePoints > data.comparison.awayPoints) {
+      summary = homeTeam + " ma lepszy bilans punktowy w ostatnich dostępnych meczach.";
+    } else if (data.comparison.awayPoints > data.comparison.homePoints) {
+      summary = awayTeam + " ma lepszy bilans punktowy w ostatnich dostępnych meczach.";
+    } else {
+      summary = "Obie drużyny mają taki sam bilans punktowy w ostatnich dostępnych meczach.";
+    }
+
+    document.getElementById("summary").textContent =
+      summary + " " + data.note;
+
+    results.classList.remove("hidden");
+    setMessage("Analiza została pobrana.");
+  } catch (error) {
+    setMessage(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "ANALIZUJ MECZ →";
+    updateButton();
+  }
+}
+
+league.addEventListener("change", () => {
+  if (league.value) loadTeams();
+});
+
+home.addEventListener("change", updateButton);
+away.addEventListener("change", updateButton);
+button.addEventListener("click", analyze);
+
+loadLeagues();
+</script>
 </body>
 </html>
+
