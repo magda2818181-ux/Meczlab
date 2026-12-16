@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeczLab – Analiza meczów</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101522;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 25px 20px;
+      background: #192337;
+      border-bottom: 2px solid #32c98b;
+    }
+    h1 { margin: 0; color: #32c98b; }
+    main {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: #1b263a;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 16px;
+    }
+    input { background: #fff; color: #111; }
+    button {
+      background: #32c98b;
+      color: #101522;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #b8f5d8;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tabs button { width: auto; flex: 1; }
+    #status { color: #b8f5d8; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚽ MeczLab</h1>
+    <p>Centrum analizy meczów piłkarskich</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Analizuj mecz</h2>
+      <p>Wpisz nazwę drużyny lub meczu.</p>
+      <input id="search" placeholder="Np. Arsenal, Barcelona...">
+      <button id="analyze">Analizuj mecz</button>
+      <p id="status">Gotowy do działania.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Statystyki i informacje</h2>
+      <div class="tabs">
+        <button onclick="showInfo('Forma')">Forma</button>
+        <button onclick="showInfo('Zawodnicy')">Zawodnicy</button>
+        <button onclick="showInfo('Statystyki')">Statystyki</button>
+      </div>
+      <pre id="result">Tutaj pojawią się dane meczu.</pre>
+    </section>
+  </main>
+
+  <script>
+    const statusBox = document.getElementById("status");
+    const resultBox = document.getElementById("result");
+
+    function showInfo(name) {
+      resultBox.textContent =
+        "Wybrana zakładka: " + name +
+        "\nDane pojawią się po podłączeniu odpowiednich statystyk.";
+    }
+
+    document.getElementById("analyze").addEventListener("click", async () => {
+      const query = document.getElementById("search").value.trim();
+
+      if (!query) {
+        statusBox.textContent = "Najpierw wpisz nazwę drużyny.";
+        return;
+      }
+
+      statusBox.textContent = "Pobieranie danych...";
+      resultBox.textContent = "";
+
+      try {
+        const response = await fetch("/api/matches");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Nie udało się pobrać danych.");
+        }
+
+        statusBox.textContent = "Dane pobrane. Sprawdź wyniki poniżej.";
+        resultBox.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        statusBox.textContent = "Nie udało się pobrać danych.";
+        resultBox.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
